@@ -81,6 +81,15 @@ import TabItem from '@theme/TabItem';
     <td> 9.7~11.x（support Linux, UNIX, Windows, AIX and AS400 platform）</td>
   </tr>
   <tr>
+    <td>Db2 for z/OS</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>IBM Db2 for z/OS 12, 13 (real-time CDC does not support Data Sharing)</td>
+  </tr>
+  <tr>
     <td>Doris</td>
     <td>✅</td>
     <td>➖</td>

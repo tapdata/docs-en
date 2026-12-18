@@ -89,6 +89,7 @@ const sidebars = {
                           'connectors/on-prem-databases/dameng',
                           'connectors/on-prem-databases/db2',
                           'connectors/on-prem-databases/db2-for-i',
+                          'connectors/on-prem-databases/db2-for-z',
                           'connectors/on-prem-databases/elasticsearch',
                           'connectors/on-prem-databases/gbase-8a',
                           'connectors/on-prem-databases/gbase-8s',
@@ -484,6 +485,7 @@ const sidebars = {
                 'case-practices/best-practice/alert-via-qqmail',
                 'case-practices/best-practice/full-breakpoint-resumption',
                 'case-practices/best-practice/raw-logs-solution',
+                'case-practices/best-practice/db2-for-z-log-reader',
             ]
         },
         ]
