@@ -23,6 +23,8 @@ Enable **Environment Tag**, set a **custom text** and **color** for each deploym
 
 **Log Output Frequency (lines/second)**: Set the average number of events allowed per second in the log settings.
 
+**Audit Log Retention Days**: Set the retention period for [Audit Logs](../operation-log.md) (range `30`–`3650` days, default `90`). Expired records are removed automatically and cannot be recovered. Extending retention applies only to records that have not yet been purged, and shortening retention requires confirmation.
+
 ## SMTP Settings
 
 ![SMTP Settings](../../images/smtp_settings.png)
@@ -40,7 +42,7 @@ Configure SMTP service settings, including:
 - **SMTP Proxy Service Host (Optional)**: If the email requires access through a proxy, enter the hostname or IP address of the proxy server.
 - **SMTP Proxy Service Port (Optional)**: If the email requires access through a proxy, enter the proxy service port.
 
-After configuring the settings, you can view the email templates. You can test the configuration by conducting a connection test.
+After configuring the settings, you can view the email templates and run a connection test to verify the setup (if multiple recipient addresses are entered and individual addresses are rejected by the mail server, TapData identifies the rejected addresses without blocking delivery to other valid recipients).
 
 After a successful connection test, click the Save button to save the SMTP settings.
 

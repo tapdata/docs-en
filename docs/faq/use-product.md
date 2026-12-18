@@ -90,4 +90,6 @@ Steps include:
 
 TapData Community Edition comes with built-in support for commonly used data sources such as MySQL, PostgreSQL, and MongoDB. For the complete list, see [Supported Data Sources](../connectors/supported-data-sources.md).
 
-If you need additional data sources, clone the [TapData Connectors](https://github.com/tapdata/tapdata-connectors) repository, build it following the tutorial in repository README, and register the new connector with your local Community Edition instance.
+If you need additional data sources, go to **Connections** and click **Create** to install or update supported connectors directly from the online connector catalog (TapData verifies the `.sha256` checksum from the configured official repository before registering each connector; see [Create a Connection](../connectors/manage-connection.md#create-a-connection)).
+
+To develop custom data sources, you can also clone the [TapData Connectors](https://github.com/tapdata/tapdata-connectors) repository, build it following the repository README, and register the new connector with your local Community Edition instance.

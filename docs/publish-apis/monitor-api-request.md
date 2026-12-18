@@ -57,3 +57,4 @@ Use the following checks during troubleshooting:
 - If the **Errors** value or error rate is high, first use [Service Audit](audit-api.md) to review failed requests for the API and check the status of the backend data source.
 - If **P95** or **P99** is much higher than the average response time, a small number of requests are taking longer. Use the latency trend in server details to investigate further.
 - If multiple APIs slow down at the same time, first check CPU, memory, and database connection pool usage in **Server Overview** and server details.
+- If the monitored API Server status differs from its actual runtime state or worker processes restart unexpectedly, check API description formatting, service logs, and status reporting after worker restarts. If a non-admin user cannot create or update an API client, verify that user's role permissions.

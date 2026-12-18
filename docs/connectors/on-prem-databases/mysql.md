@@ -50,6 +50,7 @@ When MySQL is used as a target database, you can configure write policies throug
 * Capturing incremental table changes from the binlog may consume CPU and disk I/O resources when data changes frequently.
 * In MySQL 5.6 and earlier versions, preprocess negative values for the **TIME** type (e.g., convert to a legal positive value) to avoid issues with incremental data capture.
 * For some data sources based on the MySQL kernel, using schemas or functions not supported by native MySQL might cause errors in incremental data capture. In such cases, please contact [TapData Support](../../appendix/support.md) for assistance.
+* When **High Performance Mode** is enabled on a MySQL source node, wrap database and table names containing special characters such as `￥`, `€`, or `£` separately in backticks during `ALTER TABLE` operations (for example, ``ALTER TABLE `src`.`order￥items` ADD COLUMN amount INT``) to avoid missed DDL events or cross-database table name mismatches on the same instance.
 
 ## Limitations
 

@@ -40,6 +40,8 @@ Doris 1.2 to 3.0 (no restrictions on deployment architecture)
 * Currently, Tapdata supports data writing via the Stream Load method. Therefore, for tables created using the **Duplicate Key Model** or **Aggregation Key Model**, update and delete operations are not fully supported.
 * When using Doris as a target database for large-scale data ingestion, it is recommended to configure batch sizes between 10,000 to 100,000 records, based on the size of individual records, to improve performance. Avoid setting the batch size too large to prevent OOM issues.
 * To reduce the impact on query performance, it is advisable to perform large-scale data ingestion into Doris during off-peak business hours to avoid consuming excessive database I/O resources.
+* When writing via Stream Load over **HTTPS**, if FE redirects a write request to BE, the redirect target cannot downgrade from HTTPS to HTTP (the connector rejects such redirects to protect credentials and data with `https_to_http_redirect_rejected`). Enable HTTPS consistently on BE nodes.
+* When running data validation against large Doris tables, TapData uses streaming reads to reduce engine memory usage. For very large queries, combine this with Doris Workload Group memory limits or validation filters to split checks into smaller batches.
 
 ## Preparations
 

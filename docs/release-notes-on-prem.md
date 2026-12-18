@@ -14,6 +14,55 @@ import TabItem from '@theme/TabItem';
 <TabItem value="Version 4.x" default>
 ```
 
+## 4.25.0
+
+:::note Upgrade Notice
+If you use **Dameng** as a source, verify that the incremental sync account has `SELECT` privileges on both `V$SESSIONS` and `V$TRX` before upgrading to 4.25.0. Connection tests do not check these views, and missing `V$SESSIONS` access can prevent incremental sync from starting at a specified timestamp. See [Dameng](connectors/on-prem-databases/dameng.md) for the grant statements.
+:::
+
+### New Features
+
+- Added **Custom Query Validation** to [Data Validation](operational-data-hub/fdm-layer/validate-data-quality.md#configure-custom-query-validation), letting you define comparison scope with read-only SQL or MongoDB aggregation pipelines, configure numeric tolerances, and inspect matched samples.
+- Added per-node filtering and recent 7-day or custom historical time ranges to [Dashboard System Trends](system-admin/manage-cluster.md#view-node-system-trends-on-dashboard) for task throughput and API request metrics.
+- [PostgreSQL](connectors/on-prem-databases/postgresql.md#supported-operations) sources now support syncing regular views via full sync and incremental field polling.
+- [CSV](connectors/files/csv.md#configure-source-node-delimiter-and-header) sources now support custom column separators (including multi-character delimiters and tabs).
+- [Db2 for i (AS/400)](connectors/on-prem-databases/db2-for-i.md#sql-operations-for-sync) sources now support discovering and full-syncing views.
+
+### Enhancements
+
+- Unified alerts under **Alert Center** (**Notifications** and **Alerts**) and consolidated legacy **Notification Settings** into **Alert Settings**, making it easier to track alert recovery, manual closure, and per-recipient delivery status. See [Notification and Alert Settings](system-admin/other-settings/notification.md).
+- Added per-task alert recipient settings for [Data Validation](operational-data-hub/fdm-layer/validate-data-quality.md) tasks, with independent notifications for execution errors and data differences.
+- Upgraded TapData Enterprise [Audit Logs](system-admin/operation-log.md) with multi-criteria filtering, redacted change details, configurable retention days, and a separate CSV export permission.
+- TapData masks user access codes and API client secrets by default and logs copy actions. Desensitized [project exports](platform-ops/manage-project/deploy-project.md) omit connection private keys and passwords. Importing a desensitized file into an existing connection preserves its private keys and passwords.
+- Added bulk Agent allocation updates across connections with pre-save task conflict detection and batch reassignment. See [Batch Agent Settings and Task Conflict Handling](connectors/manage-connection.md#batch-agent-settings-and-task-conflict-handling).
+- Added log retention duration display in [CDC Log Cache](operational-data-hub/advanced/share-mining.md) monitoring details so operators can verify whether historical incremental logs remain available.
+- [PostgreSQL](connectors/on-prem-databases/postgresql.md#node-advanced-features) and related connectors now offer a **Cascade truncate** option on the target. It is off by default. When enabled, truncating a target table also truncates tables that reference it through foreign keys.
+- Improved `Decimal128` high-precision numeric reads, writes, and conditional queries in [MongoDB](connectors/on-prem-databases/mongodb.md).
+- Improved date and high-precision numeric type mappings in [Paimon Plus](connectors/warehouses-and-lake/paimon.md). You can now configure field completeness checks for `UPDATE_AFTER` records on individual Deduplicate primary key tables.
+- Improved schema discovery speed for Dameng, limited Doris partial schema refreshes to requested tables, and introduced streaming reads to reduce memory usage during large-table Doris data validation.
+
+### Bug Fixes
+
+- Fixed duplicate writes after restarting tasks that spilled large transactions to disk and an issue that left incremental-only tasks in **Retrying** after recovery.
+- Fixed two CDC Log Cache issues. Delayed stop reports from a previous run could interfere with a new run, and collector details could omit newly added tables.
+- Fixed issues where newly matched regex-selected tables were skipped during full sync after a task restart, script output fields disappeared after source schema changes, source primary keys were lost on schema refresh, or DDL event selections were not saved.
+- Fixed an issue where fields could disappear after a schema refresh on an Excel or CSV source node and remain missing after reopening the task.
+- Fixed premature duplicate runs on scheduled data validation tasks, single-recipient rejections blocking valid recipients in the same email batch, and errors when authorized sub-accounts configured Webhook alerts.
+- Fixed errors when authorized non-admin users created or updated API clients, and API Server monitoring issues triggered by multi-line API descriptions or worker restarts.
+- Fixed connection export failures on some Linux hosts, inaccurate task input/output row counts, and leaked connections after shared cache expiration.
+- Fixed an issue where lookups using the old key could return stale values after the cache key was changed and the shared cache was restarted under the same name.
+- Fixed an issue that could interrupt MySQL incremental sync when an `ALTER TABLE` statement added multiple columns and an `ADD COLUMN` clause other than the last one specified `FIRST`.
+- Fixed an issue that could interrupt sync to MySQL 5.7 when `CHANGE COLUMN` renamed a newly added column and changed its data type.
+- Fixed incorrect signs for some negative MySQL `TIME` values and incremental read initialization failures in some MySQL and MariaDB versions.
+- Fixed PostgreSQL foreign-key column retrieval and connection release issues, and leftover working directories after resetting OceanBase (MySQL mode) native CDC tasks.
+- Fixed SQL Server non-Unicode character decoding issues, duplicate trailing-row reads on full CDC batches, and conflicts between incremental polling and schema changes.
+- Fixed an issue where Oracle LogMiner could miss changes or stop syncing when columns were added and dropped in quick succession with inserts between those operations.
+- Fixed an issue where retrying an incremental read from Oracle could cause TapData to add the same column twice on the MySQL target, interrupting sync.
+- Fixed issues with decoding some Db2 log values, parsing multi-column ADD statements in Db2, locating historical LOBs in Db2 for i, and processing out-of-row LOBs in Dameng.
+- Fixed an issue where a column count mismatch could interrupt incremental reads from Db2 for i when the SQL schema name was long.
+- Fixed [MongoDB](connectors/on-prem-databases/mongodb.md) 4.x initial incremental checkpoint inaccuracies, missing default **Document Pre-image** settings on new MongoDB 6.0+ source nodes, and broken conditional-query dialogs.
+- Fixed [Paimon Plus](connectors/warehouses-and-lake/paimon.md) issues with writes to incorrect rows after external column reordering, hash collisions for some composite keys, and resources left behind after disk-spill cleanup failures. If a table uses the legacy hash key encoding and its primary key or update condition contains more than five columns, migrate it before resuming writes after the upgrade. See [Upgrade and Migrate Existing Tables](connectors/warehouses-and-lake/paimon.md#upgrade-and-migrate-existing-tables).
+
 ## 4.24.0
 
 ### New Features

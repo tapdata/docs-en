@@ -19,7 +19,7 @@ After TapData is deployed, a system administrator named `admin@admin.com` will b
         * **Password**: Set the user password, recommending the inclusion of uppercase and lowercase letters, numbers, and special characters.
         * **Associated Role**: A role is a collection of one or more permissions. Selecting a role to associate with the user means inheriting the permissions that the role possesses. For more introduction, see [Create Role](manage-role.md).
         * **Status**: Set to **Activated**.
-        * **Access Code**: No need to set, it can be used to integrate the TapData platform.
+        * **Access Code**: No need to set, it can be used to integrate the TapData platform. To protect credentials, regular queries mask access codes by default; viewing or copying an access code requires permission and is logged in [Audit Logs](operation-log.md).
 
 4. If you need to manage existing users, choose the operation to perform:
 

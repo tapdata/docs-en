@@ -78,9 +78,9 @@ The email authorization code is a special password used by QQ Mail to log into t
 
    ![Test Email](../../images/test_mail_demo.png)
 
-6. (Optional) In the left navigation bar, select **Notification Settings**, specify which events should trigger alert emails and their intervals, then click **Confirm**.
+6. (Optional) Click the settings icon (**⚙**) in the top-right corner > **Alert Settings**, select the events that trigger email alerts, enable **Email Notification**, set the sending interval, and click **Save** (see [Notification and Alert Settings](../../system-admin/other-settings/notification.md)).
 
-   ![Notification Settings](../../images/notice_settings.png)
+   ![Alert Settings](../../images/alert_settings.png)
 
 
 

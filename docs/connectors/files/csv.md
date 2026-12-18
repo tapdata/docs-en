@@ -12,8 +12,9 @@ TapData supports reading CSV files stored on local, FTP, SFTP, SMB, or S3FS to m
 - A connection only refers to a model (table). If there are multiple models, you need to create connection for each one separately.
 - If the headers of multiple files are inconsistent, TapData uses the union as a model.
 - CSV data sources are only available for data transformation tasks.
-- By default, TapData checks for changes (such as adding or modifying) to the XML file every minute. TapData synchronizes all files to accurately update the condition field when changes are detected. However, synchronous deletion of files or data is not supported.
+- By default, TapData checks for changes (such as adding or modifying) to the CSV file every minute. TapData synchronizes all files to accurately update the condition field when changes are detected. However, synchronous deletion of files or data is not supported.
 - Data types that can be used in CSV files include BOOLEAN, DATETIME, INTEGER, NUMBER, STRING, and TEXT.
+- When using a multi-character custom column separator, specify **File Header** explicitly in the source node's **General** settings (see [Configure Source Node Delimiter and Header](#configure-source-node-delimiter-and-header)). If the CSV source file is readable, fields remain visible after you click the refresh icon next to the schema heading and when you reopen the task.
 
 
 ## Preparations
@@ -88,3 +89,18 @@ import Content3 from '../../reuse-content/_files_on_oss.md';
    If the connection test fails, follow the prompts on the page to fix it.
 
    :::
+
+   After saving the connection, add the CSV source node in a data transformation task to [configure the source node delimiter and header](#configure-source-node-delimiter-and-header).
+
+## Configure Source Node Delimiter and Header
+
+After adding a **CSV** source node to a **Data Transformation** task canvas, click the node and configure parsing settings under the **General** tab:
+
+![CSV custom separator and file header](../../images/csv_custom_delimiter.png)
+
+- **File Header**: Optional. Specify comma-separated column names (`,` delimiter). When blank, TapData derives column names from the file content; when set, **Header Line** is ignored. **When using a multi-character column separator, set File Header explicitly** (for example, if row 1 is `id||note` and data rows are `1||Alice`, enter `id,note`). If fewer header names are specified than actual columns, extra columns are omitted.
+- **Header Line**: Row number containing the header (default `1`); ignored when **File Header** is set.
+- **Data Line**: First row number containing data records (for example, `2` when row 1 is the header).
+- **Separator Type**: Column delimiter type. Defaults to **Comma** (`,`), and also supports **Tab** (`\t`), **Space**, **ASCII**, and **Custom**.
+- **Separator (1-5 characters)**: Shown when **Separator Type** is **Custom**. Enter 1 to 5 characters, including multi-character delimiters such as `||` or `\t` for tab (line breaks are not allowed).
+- **Line End Type**: Line ending style (such as `Enter`). After changing parsing settings, click **Load Schema** below for changes to take effect.

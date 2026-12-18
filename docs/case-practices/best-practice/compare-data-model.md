@@ -45,6 +45,12 @@ To address this, Tapdata's **Target Model Comparison** feature helps you detect 
    * **Not Defined**: Usually means the source model hasn’t fully loaded or the field is missing. Try reloading the model from the source connection.
    * **Type Different(General)**: Slight variations (e.g., field length or precision) that typically don’t impact the sync process.
 
+:::tip
+
+When running a partial schema refresh, TapData loads schemas only for the requested tables instead of querying the entire database, which lowers the risk of model comparison timeouts on large databases. Source primary key metadata is preserved across schema refreshes and model comparisons.
+
+:::
+
 5. Once your configuration is complete, click **Start**.
    
    After the task is successfully launched, you’ll be redirected to the task monitoring page where you can track its progress and status.

@@ -21,7 +21,7 @@ To manage and create API calls, an API client is required. Applications that dev
    
      :::tip
    
-     The client secret is an important basis for client applications to obtain API access authorization and should be properly stored to avoid transmission in public network environments.
+     The client secret is an important basis for client applications to obtain API access authorization and should be properly stored to avoid transmission in public network environments. After creation, list and regular detail queries mask the client secret by default. Copying the secret requires permission and is logged in [Audit Logs](../system-admin/operation-log.md). Editing other non-secret fields preserves the existing client secret.
    
      :::
    

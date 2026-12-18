@@ -23,7 +23,10 @@ By pre-defining roles for typical use cases, you can quickly assign them to user
       :::tip
 
         * As shown below, we only grant **Connections** permission. After this user logs into TapData, they can only see the connection management menu, and creating and copying connections are not allowed for this role.
-        * The functionality modules that currently support fine-grained permission control are Connection Management and Data Pipeline.
+        * Modules supporting granular permission controls include Connection Management, Data Pipeline, **Alert Center**, and **Audit Logs**:
+          - **Alert Center**: Includes **Notifications** and **Alerts**. Granting view access to **Alerts** no longer grants the **Close** action automatically; administrators can assign or revoke **Close** separately.
+          - **Alert Settings & Webhook**: Configuring and toggling Webhook alerts share the **Alert Settings** menu permission.
+          - **Audit Logs**: View access and **Export audit logs** are separate permissions.
 
       :::
 

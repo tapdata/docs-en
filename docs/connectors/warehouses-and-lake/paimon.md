@@ -30,22 +30,21 @@ Apache Paimon 0.8.2 and later
 
 ## Supported data types
 
-| Paimon type | TapData type |
-| --- | --- |
-| BOOLEAN | TapBoolean |
-| TINYINT, SMALLINT, INT, BIGINT | TapNumber |
-| FLOAT, DOUBLE, DECIMAL | TapNumber |
-| CHAR, VARCHAR, STRING | TapString |
-| BINARY, VARBINARY | TapBinary |
-| DATE | TapDate |
-| TIME(0-3) | TapTime |
-| TIMESTAMP, TIMESTAMP_LTZ | TapDateTime |
+The following table lists the data types supported by Paimon Plus. Unless noted as applying to both reads and writes, the Notes column describes target-side type mapping and write constraints:
 
-When TapData creates a target table, it maps TapArray, TapMap, TapRow, and TapRaw to Paimon STRING columns and stores their values as JSON strings. The connector does not automatically migrate existing target columns and cannot write to existing Paimon ARRAY, MAP, ROW, MULTISET, or VARIANT columns.
+| Category | Paimon Type | Notes |
+| --- | --- | --- |
+| Boolean | BOOLEAN | - |
+| Integer | TINYINT, SMALLINT, INT, BIGINT | Unsigned `BIGINT` maps to `DECIMAL(20,0)` automatically |
+| Floating-point & Decimal | FLOAT, DOUBLE, DECIMAL | Floats default to `DOUBLE` on auto-create; `DECIMAL` stays exact (values requiring rounding or exceeding precision are rejected) |
+| String | CHAR, VARCHAR, STRING | Source `YEAR` maps to `CHAR(4)`; complex types (arrays/objects/JSON) store as JSON `STRING` |
+| Binary | BINARY, VARBINARY | - |
+| Date & Time | DATE, TIME(0-3), TIMESTAMP, TIMESTAMP_LTZ | `DATE` avoids time-zone shifts on reads and writes; `TIME` supports millisecond precision (writes exceeding target precision fail); `TIMESTAMP` covers `0001–9999` (`TIMESTAMP_LTZ` covers `1970–2038`) |
 
 :::tip
 
-Add a [Type Modification](../../data-transformation/process-node.md#type-modification) processor to change the data types written to the target table.
+- Existing target columns are not altered automatically: manually rebuild or migrate existing `BIGINT` columns if source data exceeds signed `BIGINT` limits, and do not write to existing `ARRAY`, `MAP`, `ROW`, `MULTISET`, or `VARIANT` columns.
+- Add a [Type Modification](../../data-transformation/process-node.md#type-modification) processor to change the data types written to the target table.
 
 :::
 
@@ -56,6 +55,8 @@ Add a [Type Modification](../../data-transformation/process-node.md#type-modific
 - Define a primary key on target tables that need to support updates or deletes. For large tables, consider partitioning based on your query and write patterns.
 - Paimon supports primary keys but not traditional indexes.
 - When Paimon Plus is used as a target with soft delete enabled, TapData converts a DELETE into an UPDATE with a deletion marker. This operation requires the complete before image. If the source DELETE event does not include it, non-primary-key fields might be written as `null`. For MongoDB 6.0 and later, enable [Document Pre-image](../on-prem-databases/mongodb.md#node-advanced-features) on the source node. For other sources, make sure the CDC logs contain the complete row before deletion.
+- When using S3 storage with custom buffer directory options such as `fs.s3a.buffer.dir`, the connector validates that the effective directory (including bucket-level overrides) is an absolute path writable by the Agent process before writing.
+- If an existing target table had **Hash Key** enabled with more than 5 primary-key or update-condition columns before upgrading to TapData 4.25.0, migrate the table before resuming writes or the upgraded writer will reject writes. See [Upgrade and Migrate Existing Tables](#upgrade-and-migrate-existing-tables).
 
 ## Connect to Paimon Plus
 
@@ -139,7 +140,7 @@ The following settings primarily apply when a target table does not exist and Ta
 
 | Configuration | Description |
 | --- | --- |
-| **Hash Key** | Disabled by default. When enabled, if the primary key or update condition contains more than five fields, TapData adds an `_hash_key` field to an automatically created target table and uses it as the primary key. This reduces write overhead for wide keys. |
+| **Hash Key** | Disabled by default (per-table configurable). When enabled, if the primary key or update condition contains more than five fields, TapData adds an `_hash_key` field to an automatically created target table and uses it as the primary key. This reduces write overhead for wide keys. For existing tables created before 4.25.0, see [Upgrade and Migrate Existing Tables](#upgrade-and-migrate-existing-tables). |
 | **Partition Key** | Empty by default. Specifies the partition fields for an automatically created target table. Leave it empty to create an unpartitioned table. |
 | **Bucket Mode** | The default is **Dynamic**. Available modes are **Dynamic**, **Postpone**, and **Fixed**. Dynamic mode works for general use cases. Postpone mode is available only for primary-key tables and lets Paimon adjust the bucket count in the background. Fixed mode requires a **Bucket Count**. |
 | **Bucket Count** | The default is **1**. This setting appears only when **Bucket Mode** is **Fixed** and specifies the number of buckets in an automatically created target table. |
@@ -163,6 +164,7 @@ The following settings primarily apply when a target table does not exist and Ta
 | **Enable Auto Compaction** | Enabled by default. TapData periodically runs compaction to merge small files. |
 | **Compaction Interval (minutes)** | The default is **30** minutes, and the supported range is 1-1440 minutes. This setting applies only when **Enable Auto Compaction** is enabled. |
 | **Enable Primary Key Update Detection** | Disabled by default. When enabled, TapData converts a primary-key update into a delete of the old record followed by an insert of the new record. The source must provide before-update data, or the task fails. Enabling this setting adds processing overhead to updates. |
+| **Validate completeness for Deduplicate tables** | **Enabled by default** (per-table configurable). Checks whether `UPDATE_AFTER` records written to Deduplicate primary-key tables contain all columns. Disable this setting per table only when sparse `UPDATE_AFTER` records should follow Paimon's normal write path; omitted columns may be written as `NULL` or schema defaults and overwrite existing values. `full-changelog`, routing key, and other validation rules remain active. |
 
 ### Task shutdown and resource cleanup
 
@@ -174,4 +176,23 @@ When a task stops, Paimon Plus commits received data, runs a final compaction, w
 | **Final Compaction Timeout (seconds)** | The default is **120** seconds. Limits the time allowed for final compaction during shutdown. When the timeout expires, the connector requests cancellation of the compaction. |
 | **Compaction Cancellation Grace (seconds)** | The default is **30** seconds. Specifies how long the connector waits for compaction to exit after requesting cancellation. |
 
-These settings apply to the entire node, require positive integers, and cannot be configured per table. The task reports a shutdown failure if the total timeout expires or compaction does not exit within the cancellation grace period. To avoid deleting files that are still in use, the connector retains the related temporary resources until the original process exits.
+These settings apply to the entire node, require positive integers, and cannot be overridden per table with different values (per-table configuration only accepts values matching the active node-level setting). The task reports a shutdown failure if the total timeout expires or compaction does not exit within the cancellation grace period. To avoid deleting files that are still in use, the connector retains temporary resources until the original process exits and retries background cleanup if disk-spill cleanup fails.
+
+## Upgrade and Migrate Existing Tables
+
+TapData 4.25.0 upgrades the encoding of the synthetic primary key `_hash_key` to prevent composite-key collisions. Migration is required **only for existing target tables** that meet both conditions (new tables, tables with **Hash Key** disabled, and tables with 5 or fewer key columns are not affected):
+
+- **Hash Key** (`hashKey`) was enabled before upgrading, and the primary key or update condition has more than 5 columns.
+- The target table was created by an earlier version (without `tapdata.hash-key.encoding-version = '2'`), so upgraded tasks reject writes on startup.
+
+Migration steps:
+
+1. **Stop writes and back up**: Stop all tasks writing to the table, and verify that the source can replay all data or back up the existing table first.
+2. **Rebuild and resync**: Drop the old table (or switch to a new table) and let TapData 4.25.0 recreate it and run a full sync. The new `_hash_key` values and table property are written automatically. If the source can no longer replay historical data, sync data from the old table into a newly created 4.25.0 target table, or contact technical support.
+3. **Verify and resume**: Verify row counts and key columns against the source using business keys, ensure all tasks writing to the table are upgraded to 4.25.0, and then resume syncing.
+
+:::caution
+
+Do not manually set `tapdata.hash-key.encoding-version = '2'` on an unmigrated table to bypass the check, and do not mix legacy and upgraded writers on the same table. Doing so causes duplicate records, update anomalies, or unintended deletes.
+
+:::

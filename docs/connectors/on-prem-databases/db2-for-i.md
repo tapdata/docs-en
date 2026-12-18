@@ -32,7 +32,8 @@ import TabItem from '@theme/TabItem';
 
 ## SQL Operations for Sync
 
-DML only: INSERT, UPDATE, DELETE
+- **DML**: INSERT, UPDATE, DELETE
+- **View reads**: View discovery and full sync
 
 :::tip
 
@@ -47,6 +48,7 @@ When Db2 for i is used as the target, insert conflicts can be converted to updat
   CRTLIB LIB(TAPLIB) TEXT('TapData journal transit station')
   ```
 - During incremental capture, Db2 for i commands and SQL statements are executed with multiple threads to read journal logs. This adds some load to the database and consumes network bandwidth and disk I/O.
+- When reading a Db2 for i **view** as a source during full sync, grant the sync account read privileges on both the view and its underlying base tables, and do not enable Journal-based real-time incremental capture for views.
 
 ## Prerequisites
 

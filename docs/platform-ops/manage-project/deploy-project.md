@@ -21,7 +21,7 @@ Use the same connection names across environments. Use names that contain only l
 
 Package the team's tasks and API as one project. The project becomes the unit that you export, review, deploy, and roll back.
 
-1. Log in to the TapData console. In the left navigation pane, choose **Advanced Settings > Project Management**.
+1. Log in to the TapData console. In the left navigation pane, choose **Advanced > Project Management**.
 2. At the top of the left panel, click **+** to create a project. Enter a project name, such as `dw-pipeline`. Use the same name as the GitHub tenant repository when possible.
 3. In the middle panel, switch between **Migrate Task**, **Transformation Task**, and **API**. Select `CRM_TO_DW`, `ORDER_TO_DW`, and `customer-api`, then click **Add selected >** to move them to the selected list.
 
@@ -71,7 +71,7 @@ Export the project configuration from the development environment and submit it 
 3. In the resource list, review the tasks and APIs to be exported. If the list is correct, click **Confirm Export**.
 
    :::tip Credential masking and rerun behavior
-   - **Credential masking**: Git export always masks sensitive credentials, including database passwords and connection strings, before writing files to the repository. During later deployments, GitHub Environment values inject the credentials. File export retains the complete configuration for offline manual migration.
+   - **Credential masking**: Desensitized exports (including **Git Export**) strip database passwords, connection strings, uploaded connection private keys (public certificates are kept), and sensitive key passwords (such as Oracle redo reader PKCS#12 passwords). During automated Git deployment, TapData injects target credentials from GitHub Secrets and Variables; during manual import of a desensitized file into an existing connection in the target environment, TapData preserves existing private keys and passwords on the target side unless new values are explicitly provided. Full-retention **File Export** archives may contain sensitive settings; store them securely.
    - **Rerun**: Enable **Rerun** only when the target environment needs the task to run a full synchronization again, for example after adding source tables or changing primary keys. For routine changes, keep the default setting so tasks continue from the last checkpoint.
    :::
 
@@ -103,7 +103,7 @@ Exported configuration is organized as a directory. Git export commits this dire
 Notes:
 
 - **Connections**: TapData detects and exports connections based on task and API dependencies. You do not need to select them manually.
-- **Sensitive information**: Git export clears usernames, passwords, and other credential fields. During automated deployment, TapData injects real values from GitHub Secrets and Variables. File export retains the complete configuration, so the exported archive might contain sensitive information. Store it securely. For manual import, update connection values as needed for the target environment.
+- **Sensitive information**: Desensitized exports (including Git export) clear usernames, passwords, uploaded private keys (public certificates are kept), and other credential fields. During automated deployment, TapData injects real values from GitHub Secrets and Variables; during manual import of a desensitized file into an existing connection, TapData preserves existing private keys and passwords on the target side (the import preview masks old and new private keys and passwords). Full file export retains the complete configuration, so store exported archives securely.
 - **User data**: The `User` directory contains operator account and role information so the target environment can restore the user context. Passwords are stored as hashes and do not include plaintext values.
 
 </details>
@@ -220,7 +220,7 @@ An orphan index exists in the target collection but is not declared by any API. 
 
 Use manual import when GitHub integration is not configured or when you need to import a specific exported version directly into a target environment.
 
-1. On the **Advanced Settings > Export/Import** page, click **Import**.
+1. On the **Advanced > Project Import Export** page, click **Import**.
 2. Upload the archive exported from the development environment.
 3. Select a conflict handling policy, such as **Skip** or **Update existing configuration**.
 4. Click **OK**. TapData validates the file format and shows an import preview, including the affected connections, tasks, and APIs.

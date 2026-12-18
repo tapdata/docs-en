@@ -34,3 +34,16 @@ Through the Cluster Management page, you can view the running status of all comp
     ![Components View](../images/components.png)
     
 5. If you have deployed the [Raw Log Parsing Service](../case-practices/best-practice/raw-logs-solution.md), you can click **Log Mining Monitor** to view the resource usage (such as CPU, memory, etc.) of the server where the service is running. This helps you gain a comprehensive understanding of the service’s operational status.
+
+## View Node System Trends on Dashboard
+
+On the **Dashboard** page, the **System Trends** section displays **Throughput (events/sec)** and **API Requests (req/sec)** charts. You can filter the charts by **All nodes** or select a specific node, and switch between quick intervals (`5 minutes`, `1 hour`, `24 hours`, `7 days`) or a **Custom** range of up to 7 days.
+
+![Filter System Trends by node](../images/dashboard_system_trends.png)
+
+:::tip
+
+- Node metrics are attributed to the node where each sample was recorded. Moving a task to another node later does not rewrite its historical attribution, and older samples without node attribution are not backfilled.
+- The charts distinguish periods with missing sample coverage from zero throughput, and reflect node-level throughput and API request trends rather than exact per-task CPU or memory accounting.
+
+:::

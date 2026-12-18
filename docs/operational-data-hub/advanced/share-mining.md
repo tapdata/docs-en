@@ -29,7 +29,7 @@ The manageable actions are as follows:
   
   ![Edit Shared Mining](../../images/edit_share_mining.png)
 
-* **Monitor**: Click **Monitor** corresponding to the mining task to view detailed mining information, such as RPS (Records Per Second), incremental delay, and other key indicators.
+* **Monitor**: Click **Monitor** corresponding to the mining task to view detailed mining information, such as RPS (Records Per Second), incremental delay, and other key indicators. You can also view the **log storage time** under basic information in the details sidebar to check whether historical incremental logs remain within the retention period.
   
   ![](../../images/shared_mining_detail.png)
 

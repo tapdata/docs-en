@@ -150,6 +150,7 @@ In GaussDB (DWS), distribution columns determine how data is distributed across 
 
 When configuring GaussDB (DWS) as a source or target node in a synchronization or transformation task, TapData provides advanced features to optimize performance and meet complex business requirements:
 
+- **Cascade truncate**: **Disabled by default**. When disabled, clearing the target table runs `TRUNCATE` without `CASCADE` and fails if referenced by a foreign key; when enabled, TapData runs `TRUNCATE ... CASCADE`, also emptying all referencing child tables. Use with caution.
 - **Ignore NotNull**: Enabled by default to prevent empty strings from being stored as `NULL` and conflicting with NOT NULL constraints. Disable if empty strings do not need handling.
 - **Replace Empty Strings**: Resolves primary key issues with empty strings by replacing them with a specified value.
 - **Distribution Columns**: Supports `distribute by hash` for even distribution. Distribution fields must be part of the primary key or update conditions.

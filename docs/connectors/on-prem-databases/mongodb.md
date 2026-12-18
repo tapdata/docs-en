@@ -45,6 +45,12 @@ import TabItem from '@theme/TabItem';
 | Date and Timestamp  | Date, Timestamp                  |
 | Special Types       | Min Key, Max Key, Null           |
 
+:::tip
+
+When reading, writing, or querying `Decimal128` fields in conditions, TapData preserves exact high-precision decimal values (34 decimal digits of precision) to avoid floating-point rounding loss. Source values outside the exact `Decimal128` range are preserved as strings.
+
+:::
+
 ## SQL Operations for Sync
 
 **DML**: INSERT, UPDATE, DELETE

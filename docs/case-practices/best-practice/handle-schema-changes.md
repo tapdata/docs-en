@@ -18,7 +18,9 @@ To ensure the high availability and fault tolerance of data replication/transfor
 
    :::tip
 
-   Besides enabling this switch, the target database must also support **DDL** **application**. You can check the support status of various data sources for DDL event collection and DDL apply through the [supported data sources](../../connectors/supported-data-sources.md) document, or in the **Advanced Settings** of the target node, see the hint for **DDL Event Apply**.
+   - Besides enabling this switch, the target database must also support **DDL apply**. You can check the support status of various data sources for DDL event collection and DDL apply through the [supported data sources](../../connectors/supported-data-sources.md) document, or in the **Advanced Settings** of the target node, see the hint for **DDL Event Apply**.
+   - When you select or clear individual DDL event types and save, TapData excludes only the events you cleared without overwriting other saved DDL options.
+   - When a pipeline includes a script processing node (such as a JS node) and incremental column DDL changes occur on the source, TapData updates the source schema while preserving custom output fields defined by the script node.
 
    :::
 

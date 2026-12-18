@@ -111,7 +111,7 @@ Edit task -> Select tables -> Load model.
 
 ### What is the logic associated with the task's Agent?
 
-Currently, it is based on task count for load scheduling; in the future, it will support scheduling based on tags.
+TapData supports configuring Agent allocation policies independently at the connection level and the task level (**Platform automatic allocation**, **User specified manually**, or **Assign by tag**). When saving or starting a task, TapData validates the intersection of allowed Agents between the task and its referenced connections and schedules within that intersection by load balance. To update Agent policies for multiple connections and resolve task conflicts, see [Batch Agent Settings and Task Conflict Handling](../connectors/manage-connection.md#batch-agent-settings-and-task-conflict-handling).
 
 ### What if the data from the source address is not loaded correctly when creating a task?
 
@@ -219,7 +219,7 @@ Not recommended. We suggest categorizing data tables and processing similar data
 
 ### How to synchronize newly added tables in the source database?
 
-By default, during data synchronization task configuration, you can select tables that are already present in the source database. To automatically recognize and synchronize tables added to the source database during task execution, you can use a regular expression to select tables during the data synchronization task configuration phase. Tables matching the expression will be automatically recognized and synchronized.
+By default, during data synchronization task configuration, you can select tables that are already present in the source database. To automatically recognize and synchronize tables added to the source database during task execution, you can use a regular expression to select tables during the data synchronization task configuration phase. Tables matching the expression will be automatically recognized and synchronized. If matching tables are created while the task is stopped, restarting the task also runs a full sync for those newly matched tables.
 
 ![Regular Expression to Select Tables](../images/select_table_via_regular.png)
 
